@@ -43,7 +43,7 @@ Charmarr is a media server management system. It provides charmed versions of AR
 | 🟢 `gluetun-k8s` charm | 🟢 `jellyfin-k8s` charm |
 | 🟢 `qbittorrent-k8s` charm | 🔴 Ingress with Pangolin |
 | 🟢 `sabnzbd-k8s` charm | 🟢 Extend support to Canonical k8s |
-| 🟢 `prowlarr-k8s` charm | |
+| 🟢 `prowlarr-k8s` charm | ⚪ ArrNA based framework rewrite |
 | 🟢 `flaresolverr-k8s` charm | |
 | 🟢 `radarr-k8s` charm | |
 | 🟢 `sonarr-k8s` charm | |
