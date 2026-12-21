@@ -63,10 +63,6 @@ on:
         description: JSON array of suite filenames requiring classic MicroK8s
         type: string
         default: "[]"
-      configure-cni-for-istio:
-        description: Apply Cilium settings required by Istio sidecars (k8s substrate only)
-        type: boolean
-        default: false
       exclude-suites:
         description: JSON array of suite filenames to drop from the matrix
         type: string
@@ -90,7 +86,7 @@ jobs:
     steps:
       - uses: actions/checkout@v6
 
-      - uses: charmarr/.github/actions/charm/setup@v2
+      - uses: charmarr/.github/actions/charm/setup@v3
         with:
           lxd: "true"
 
@@ -103,7 +99,7 @@ jobs:
             echo "name=charm-$(echo '${{ inputs.charm-path }}' | tr '/' '-')" >> "$GITHUB_OUTPUT"
           fi
 
-      - uses: charmarr/.github/actions/charm/build@v2
+      - uses: charmarr/.github/actions/charm/build@v3
         with:
           charm-path: ${{ inputs.charm-path }}
           artifact-name: ${{ steps.artifact-name.outputs.name }}
@@ -159,7 +155,7 @@ jobs:
       - name: Clean stale state
         if: contains(fromJSON(inputs.self-hosted-suites), matrix.suite)
         continue-on-error: true
-        uses: charmarr/.github/actions/charm/cleanup@v2
+        uses: charmarr/.github/actions/charm/cleanup@v3
 
       - name: Setup NFS prerequisites
         if: inputs.load-nfs-modules
@@ -170,7 +166,7 @@ jobs:
           sudo modprobe nfsv4
           sudo modprobe nfsd
 
-      - uses: charmarr/.github/actions/charm/setup@v2
+      - uses: charmarr/.github/actions/charm/setup@v3
         with:
           juju: "true"
           extra-debs: ${{ inputs.extra-debs }}
@@ -178,7 +174,6 @@ jobs:
           substrate-channel: ${{ inputs.substrate-channel }}
           automatically-retry-hooks: ${{ inputs.automatically-retry-hooks }}
           classic-microk8s: ${{ contains(fromJSON(inputs.classic-microk8s-suites), matrix.suite) }}
-          configure-cni-for-istio: ${{ inputs.configure-cni-for-istio }}
 
       - name: Run integration tests
         working-directory: ${{ inputs.charm-path }}
@@ -203,9 +198,9 @@ jobs:
     steps:
       - uses: actions/checkout@v6
 
-      - uses: charmarr/.github/actions/charm/setup@v2
+      - uses: charmarr/.github/actions/charm/setup@v3
 
-      - uses: charmarr/.github/actions/charm/publish@v2
+      - uses: charmarr/.github/actions/charm/publish@v3
         with:
           charm-path: ${{ inputs.charm-path }}
           channel: ${{ inputs.channel }}
@@ -226,11 +221,11 @@ jobs:
         with:
           fetch-depth: 0
 
-      - uses: charmarr/.github/actions/charm/setup@v2
+      - uses: charmarr/.github/actions/charm/setup@v3
         with:
           charmcraft: "false"
 
-      - uses: charmarr/.github/actions/charm/tag-terraform@v2
+      - uses: charmarr/.github/actions/charm/tag-terraform@v3
         with:
           charm-path: ${{ inputs.charm-path }}
           dry-run: ${{ inputs.dry-run }}
@@ -241,4 +236,4 @@ jobs:
     if: always() && inputs.run-cleanup
     runs-on: ${{ inputs.self-hosted-runner }}
     steps:
-      - uses: charmarr/.github/actions/charm/cleanup@v2
+      - uses: charmarr/.github/actions/charm/cleanup@v3

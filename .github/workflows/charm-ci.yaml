@@ -74,7 +74,9 @@ jobs:
           repository: charmarr/charmarr-lib
           path: charmarr-lib
 
-      - uses: charmarr/.github/actions/charm/setup@v2
+      - uses: charmarr/.github/actions/charm/setup@v3
+        with:
+          charmcraft: "false"
 
       - name: Run lint
         working-directory: ${{ inputs.charm-path }}
@@ -124,7 +126,9 @@ jobs:
           repository: charmarr/charmarr-lib
           path: charmarr-lib
 
-      - uses: charmarr/.github/actions/charm/setup@v2
+      - uses: charmarr/.github/actions/charm/setup@v3
+        with:
+          charmcraft: "false"
 
       - name: Run static checks
         working-directory: ${{ inputs.charm-path }}
@@ -174,7 +178,9 @@ jobs:
           repository: charmarr/charmarr-lib
           path: charmarr-lib
 
-      - uses: charmarr/.github/actions/charm/setup@v2
+      - uses: charmarr/.github/actions/charm/setup@v3
+        with:
+          charmcraft: "false"
 
       - name: Run unit tests
         working-directory: ${{ inputs.charm-path }}
