@@ -1,5 +1,5 @@
 name: Build Charm
-description: Pack charm with charmcraft and upload as artifact
+description: Pack a charm and upload it as an artifact. Packs through tools/build.py if the repo has one
 
 inputs:
   charm-path:
@@ -28,11 +28,17 @@ runs:
     - name: Pack charm
       id: build
       shell: bash
-      working-directory: ${{ inputs.charm-path }}
+      env:
+        CHARM_PATH: ${{ inputs.charm-path }}
       run: |
         set -euo pipefail
-        charmcraft pack -v
-        charm_file="$(find . -maxdepth 1 -name '*.charm' -print -quit)"
+        # The repo's own tool copies in shared code that charmcraft cannot see from the charm.
+        if [[ -f tools/build.py ]]; then
+          python3 tools/build.py "$CHARM_PATH"
+        else
+          (cd "$CHARM_PATH" && charmcraft pack -v)
+        fi
+        charm_file="$(find "$CHARM_PATH" -maxdepth 1 -name '*.charm' -print -quit)"
         if [[ -z "$charm_file" ]]; then
           echo "::error::No .charm file found after pack"
           exit 1
