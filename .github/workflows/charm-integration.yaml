@@ -67,6 +67,10 @@ on:
         description: Timeout for the test execution step
         type: number
         default: 60
+      opt:
+        description: Test the build with the fast runtime (tools/build.py --opt)
+        type: boolean
+        default: false
     secrets:
       WIREGUARD_PRIVATE_KEY:
         required: false
@@ -99,16 +103,19 @@ jobs:
       - id: artifact-name
         shell: bash
         run: |
+          # The two builds of one charm may run side by side, so their artifacts need distinct names.
+          suffix="${{ inputs.opt && '-opt' || '' }}"
           if [[ "${{ inputs.charm-path }}" == "." ]]; then
-            echo "name=charm-${{ github.event.repository.name }}" >> "$GITHUB_OUTPUT"
+            echo "name=charm-${{ github.event.repository.name }}$suffix" >> "$GITHUB_OUTPUT"
           else
-            echo "name=charm-$(echo '${{ inputs.charm-path }}' | tr '/' '-')" >> "$GITHUB_OUTPUT"
+            echo "name=charm-$(echo '${{ inputs.charm-path }}' | tr '/' '-')$suffix" >> "$GITHUB_OUTPUT"
           fi
 
       - uses: charmarr/.github/actions/charm/build@v3
         with:
           charm-path: ${{ inputs.charm-path }}
           artifact-name: ${{ steps.artifact-name.outputs.name }}
+          opt: ${{ inputs.opt }}
 
   matrix:
     name: Define matrix

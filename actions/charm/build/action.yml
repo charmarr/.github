@@ -8,6 +8,9 @@ inputs:
   artifact-name:
     description: Name for the uploaded artifact
     default: charm
+  opt:
+    description: Pack the build with the fast runtime (tools/build.py --opt)
+    default: "false"
 
 outputs:
   charm-file:
@@ -30,11 +33,19 @@ runs:
       shell: bash
       env:
         CHARM_PATH: ${{ inputs.charm-path }}
+        OPT: ${{ inputs.opt }}
       run: |
         set -euo pipefail
         # The repo's own tool copies in shared code that charmcraft cannot see from the charm.
         if [[ -f tools/build.py ]]; then
-          python3 tools/build.py "$CHARM_PATH"
+          if [[ "$OPT" == "true" ]]; then
+            python3 tools/build.py --opt "$CHARM_PATH"
+          else
+            python3 tools/build.py "$CHARM_PATH"
+          fi
+        elif [[ "$OPT" == "true" ]]; then
+          echo "::error::The opt build needs tools/build.py"
+          exit 1
         else
           (cd "$CHARM_PATH" && charmcraft pack -v)
         fi
