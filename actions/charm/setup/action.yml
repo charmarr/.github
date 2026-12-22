@@ -44,7 +44,8 @@ runs:
 
     - name: Install yq
       shell: bash
-      run: sudo snap install yq
+      # GitHub's runner image has it already.
+      run: command -v yq >/dev/null || sudo snap install yq
 
     - name: Install charmcraft
       if: inputs.charmcraft == 'true'
@@ -73,7 +74,48 @@ runs:
         if [[ "${{ inputs.substrate }}" == "k8s" ]]; then
           trace_flag="--trace"
         fi
-        sudo concierge prepare -p "${{ inputs.substrate }}" --extra-snaps=astral-uv $extra_debs_flag $trace_flag
+        # concierge's own presets, without what no test uses: LXD, rockcraft, charmcraft,
+        # jq, yq and their apt packages. That saves about a minute.
+        config="$RUNNER_TEMP/concierge.yaml"
+        if [[ "${{ inputs.substrate }}" == "k8s" ]]; then
+          provider='  k8s:
+            enable: true
+            bootstrap: true
+            channel: "${{ inputs.substrate-channel }}"
+            bootstrap-constraints:
+              root-disk: "2G"
+            features:
+              load-balancer:
+                l2-mode: "true"
+                cidrs: "10.43.45.0/28"
+              local-storage: {}
+              network: {}'
+        else
+          provider='  microk8s:
+            enable: true
+            bootstrap: true
+            channel: "${{ inputs.substrate-channel }}"
+            addons:
+              - hostpath-storage
+              - dns
+              - rbac
+              - metallb'
+        fi
+        cat > "$config" <<EOF
+        juju:
+          channel: "${{ inputs.juju-channel }}"
+          extra-bootstrap-args: --config bootstrap-timeout=1800
+          model-defaults:
+            test-mode: "true"
+            automatically-retry-hooks: "false"
+        providers:
+        $provider
+        host:
+          snaps:
+            astral-uv:
+        EOF
+        cat "$config"
+        sudo concierge prepare -c "$config" $extra_debs_flag $trace_flag
         sudo snap install kubectl --classic
         juju model-defaults automatically-retry-hooks="${{ inputs.automatically-retry-hooks }}"
 
