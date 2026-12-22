@@ -197,9 +197,12 @@ jobs:
 
       - name: Clean runner caches
         continue-on-error: true
+        # Deleting takes over two minutes, so it runs while the cluster is set up.
+        # The preinstalled docker images stay: deleting them was slow, and docker is unused.
         run: |
-          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
-          sudo docker image prune --all --force
+          df -h /
+          nohup sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc \
+            /opt/hostedtoolcache/CodeQL >/dev/null 2>&1 &
 
       - name: Clean stale state
         if: contains(fromJSON(inputs.self-hosted-suites), matrix.suite)
