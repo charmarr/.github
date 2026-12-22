@@ -195,15 +195,6 @@ jobs:
           name: ${{ needs.build.outputs.artifact-name }}
           path: ${{ inputs.charm-path }}
 
-      - name: Clean runner caches
-        continue-on-error: true
-        # Deleting takes over two minutes, so it runs while the cluster is set up.
-        # The preinstalled docker images stay: deleting them was slow, and docker is unused.
-        run: |
-          df -h /
-          nohup sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc \
-            /opt/hostedtoolcache/CodeQL >/dev/null 2>&1 &
-
       - name: Clean stale state
         if: contains(fromJSON(inputs.self-hosted-suites), matrix.suite)
         continue-on-error: true
